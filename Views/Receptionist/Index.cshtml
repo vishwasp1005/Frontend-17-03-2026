@@ -1,0 +1,269 @@
+@model List<CMSFrontend.Models.QueueEntry>
+
+@{
+    ViewData["Title"] = "Queue (manage)";
+}
+
+<style>
+    .cq-page-title {
+        color: #1f5c52;
+        font-weight: 700;
+        font-size: 1.6rem;
+        margin-bottom: 24px;
+    }
+
+    .cq-filter-card {
+        background: white;
+        border-radius: 10px;
+        padding: 24px 28px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        margin-bottom: 24px;
+    }
+
+    .cq-filter-card label {
+        font-size: 0.8rem;
+        color: #555;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .cq-date-input {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 0.9rem;
+        color: #333;
+        outline: none;
+    }
+
+    .cq-date-input:focus {
+        border-color: #1f5c52;
+        box-shadow: 0 0 0 2px rgba(31,92,82,0.15);
+    }
+
+    .cq-table-card {
+        background: white;
+        border-radius: 10px;
+        padding: 4px 0;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+
+    .cq-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .cq-table th {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #666;
+        padding: 14px 20px;
+        border-bottom: 1px solid #eee;
+        background: white;
+    }
+
+    .cq-table td {
+        padding: 16px 20px;
+        font-size: 0.9rem;
+        color: #222;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: middle;
+    }
+
+    .cq-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .badge-waiting {
+        background-color: #fff3cd;
+        color: #856404;
+        padding: 4px 12px;
+        border-radius: 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .badge-inprogress {
+        background-color: #d1e8ff;
+        color: #1a4a7a;
+        padding: 4px 12px;
+        border-radius: 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .badge-done {
+        background-color: #d1f0e0;
+        color: #1a5c3a;
+        padding: 4px 12px;
+        border-radius: 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .badge-skipped {
+        background-color: #fde8e8;
+        color: #7a1a1a;
+        padding: 4px 12px;
+        border-radius: 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .btn-inprogress {
+        background-color: #1f5c52;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 6px 18px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-right: 6px;
+    }
+
+    .btn-inprogress:hover {
+        background-color: #174840;
+    }
+
+    .btn-skip-action {
+        background-color: #e8e8e8;
+        color: #444;
+        border: none;
+        border-radius: 20px;
+        padding: 6px 18px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-skip-action:hover {
+        background-color: #d0d0d0;
+    }
+
+    .btn-done-action {
+        background-color: #1f5c52;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 6px 18px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-done-action:hover {
+        background-color: #174840;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <h1 class="cq-page-title">Queue (manage)</h1>
+
+    <div class="cq-filter-card">
+        <form method="get" asp-action="Index" id="dateFilterForm">
+            <label>Date</label>
+            <input type="date" name="date" class="cq-date-input" value="@ViewBag.SelectedDate" required
+                   onchange="document.getElementById('dateFilterForm').submit();" />
+        </form>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-3">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3">@TempData["Error"]</div>
+    }
+
+    <div class="cq-table-card">
+        <table class="cq-table">
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Patient</th>
+                    <th>Phone</th>
+                    <th>Time slot</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:40px; color:#999;">
+                            No patients in queue for this date.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.TokenNumber</td>
+                            <td>@(item.PatientName ?? "N/A")</td>
+                            <td style="color:#999;">—</td>
+                            <td style="color:#999;">—</td>
+                            <td>
+                                @{
+                                    string statusLower = item.Status?.ToLower() ?? "waiting";
+                                    string badgeCls = statusLower switch {
+                                        "waiting" => "badge-waiting",
+                                        "in-progress" => "badge-inprogress",
+                                        "in_progress" => "badge-inprogress",
+                                        "done" => "badge-done",
+                                        "skipped" => "badge-skipped",
+                                        _ => "badge-waiting"
+                                    };
+                                    string displayStatus = statusLower.Replace("-", " ").Replace("_", " ");
+                                }
+                                <span class="@badgeCls">@displayStatus</span>
+                            </td>
+                            <td>
+                                @if (statusLower == "waiting")
+                                {
+                                    <form method="post" asp-action="UpdateStatus" style="display:inline;">
+                                        <input type="hidden" name="queueId" value="@item.Id" />
+                                        <input type="hidden" name="status" value="in-progress" />
+                                        <button type="submit" class="btn-inprogress">In progress</button>
+                                    </form>
+                                    <form method="post" asp-action="UpdateStatus" style="display:inline;">
+                                        <input type="hidden" name="queueId" value="@item.Id" />
+                                        <input type="hidden" name="status" value="skipped" />
+                                        <button type="submit" class="btn-skip-action">Skip</button>
+                                    </form>
+                                }
+                                else if (statusLower == "in-progress" || statusLower == "in_progress")
+                                {
+                                    <form method="post" asp-action="UpdateStatus" style="display:inline;">
+                                        <input type="hidden" name="queueId" value="@item.Id" />
+                                        <input type="hidden" name="status" value="done" />
+                                        <button type="submit" class="btn-done-action">Done</button>
+                                    </form>
+                                    <form method="post" asp-action="UpdateStatus" style="display:inline;">
+                                        <input type="hidden" name="queueId" value="@item.Id" />
+                                        <input type="hidden" name="status" value="skipped" />
+                                        <button type="submit" class="btn-skip-action">Skip</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span style="color:#aaa; font-size:0.85rem;">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

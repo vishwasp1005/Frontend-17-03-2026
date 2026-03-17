@@ -1,0 +1,67 @@
+@model CMSFrontend.Models.AddReportRequest
+
+@{
+    ViewData["Title"] = "Add Report";
+}
+
+<style>
+    .form-card {
+        max-width: 700px;
+        margin: auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    .btn-save {
+        padding: 10px 20px;
+        background: #1f5c52;
+        color: white;
+        border: none;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="form-card">
+        <h3>Add Report</h3>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div style="color:red;">
+                @foreach (var v in ViewData.ModelState.Values)
+                {
+                    foreach (var e in v.Errors)
+                    {
+                        <div>@e.ErrorMessage</div>
+                    }
+                }
+            </div>
+        }
+
+        <form method="post">
+
+            <input type="hidden" asp-for="AppointmentId" />
+
+            <label>Diagnosis</label>
+            <input asp-for="Diagnosis" class="form-input" />
+
+            <label>Test Recommended</label>
+            <input asp-for="TestRecommended" class="form-input" />
+
+            <label>Remarks</label>
+            <textarea asp-for="Remarks" class="form-input"></textarea>
+
+            <button type="submit" class="btn-save">Save</button>
+        </form>
+    </div>
+</div>

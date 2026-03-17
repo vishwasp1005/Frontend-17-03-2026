@@ -1,0 +1,57 @@
+@model List<CMSFrontend.Models.Report>
+
+@{
+    ViewData["Title"] = "My Reports";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>My Medical Reports</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index", "Patient")" class="btn btn-secondary">Back to Appointments</a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No medical reports found.
+        </div>
+    }
+    else
+    {
+        @foreach (var report in Model)
+        {
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Medical Report</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Diagnosis:</strong></p>
+                    <p class="text-muted">@report.Diagnosis</p>
+
+                    @if (!string.IsNullOrEmpty(report.TestRecommended))
+                    {
+                        <p><strong>Test Recommended:</strong></p>
+                        <p class="text-muted">@report.TestRecommended</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(report.Remarks))
+                    {
+                        <p class="mt-3"><strong>Remarks:</strong></p>
+                        <p class="text-muted">@report.Remarks</p>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

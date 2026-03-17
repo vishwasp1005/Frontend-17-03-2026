@@ -1,0 +1,133 @@
+@model CMSFrontend.Models.Appointment
+
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Appointment Details</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index", "Patient")" class="btn btn-secondary">Back to Appointments</a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Appointment Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Doctor:</strong> Dr. @Model.DoctorName</p>
+                                <p><strong>Date:</strong> @Model.AppointmentDate.ToString("MMM dd, yyyy")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Time Slot:</strong> @Model.TimeSlot</p>
+                                <p><strong>Status:</strong> <span class="badge bg-@GetStatusColor(Model.Status)">@Model.Status</span></p>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <p><strong>Notes:</strong> @Model.Notes</p>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.Prescription != null)
+                {
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Prescription</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Prescription.Medicines != null && Model.Prescription.Medicines.Count > 0)
+                            {
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Medicine</th>
+                                            <th>Dosage</th>
+                                            <th>Frequency</th>
+                                            <th>Duration</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var medicine in Model.Prescription.Medicines)
+                                        {
+                                            <tr>
+                                                <td>@medicine.Name</td>
+                                                <td>@medicine.Dosage</td>
+                                                @* <td>@medicine.Frequency</td> *@
+                                                <td>@medicine.Duration days</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Prescription.Notes))
+                            {
+                                <p><strong>Notes:</strong> @Model.Prescription.Notes</p>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Report != null)
+                {
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">Medical Report</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Diagnosis:</strong> @Model.Report.Diagnosis</p>
+                            @if (!string.IsNullOrEmpty(Model.Report.TestRecommended))
+                            {
+                                <p><strong>Test Recommended:</strong> @Model.Report.TestRecommended</p>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Report.Remarks))
+                            {
+                                <p><strong>Remarks:</strong> @Model.Report.Remarks</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            Appointment not found.
+        </div>
+    }
+</div>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "queued" => "primary",
+            "waiting" => "warning",
+            "in_progress" => "info",
+            "done" => "success",
+            "skipped" => "danger",
+            _ => "secondary"
+        };
+    }
+}

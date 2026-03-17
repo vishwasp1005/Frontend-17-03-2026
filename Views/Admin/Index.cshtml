@@ -1,0 +1,80 @@
+@model CMSFrontend.Models.ClinicInfo
+
+@{
+    ViewData["Title"] = "Clinic Dashboard";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Clinic Dashboard</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Users", "Admin")" class="btn btn-primary">Manage Users</a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Clinic Information</h5>
+                        <p class="mb-2"><strong>Name:</strong> @Model.Name</p>
+                        <p class="mb-0"><strong>Code:</strong> <code>@Model.Code</code></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Total Users</h6>
+                        <h2 class="text-primary">@Model.TotalUsers</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Doctors</h6>
+                        <h2 class="text-success">@Model.TotalDoctors</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Receptionists</h6>
+                        <h2 class="text-info">@Model.TotalReceptionists</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Patients</h6>
+                        <h2 class="text-warning">@Model.TotalPatients</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            Clinic information not available.
+        </div>
+    }
+</div>

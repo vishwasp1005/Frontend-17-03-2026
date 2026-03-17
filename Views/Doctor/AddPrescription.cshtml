@@ -1,0 +1,181 @@
+@model CMSFrontend.Models.AddPrescriptionRequest
+
+<style>
+    body {
+        background: #f5f7f9;
+    }
+
+    .form-card {
+        max-width: 900px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .form-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #1f5c52;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: block;
+        color: #555;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+        .form-input:focus {
+            border-color: #1f5c52;
+            box-shadow: 0 0 0 2px rgba(31,92,82,0.15);
+            outline: none;
+        }
+
+    .medicine-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 12px;
+        margin-bottom: 12px;
+        align-items: end;
+    }
+
+    .btn-add {
+        margin-top: 10px;
+        padding: 8px 16px;
+        border: none;
+        background: #e8f3f1;
+        color: #1f5c52;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+        .btn-add:hover {
+            background: #d2e9e5;
+        }
+
+    .btn-save {
+        margin-top: 20px;
+        padding: 12px 24px;
+        background: #1f5c52;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-save:hover {
+            background: #174840;
+        }
+
+    .btn-remove {
+        background: none;
+        border: none;
+        color: #cc3333;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .notes-box {
+        margin-top: 15px;
+    }
+
+    textarea.form-input {
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .appointment-box {
+        background: #f1f7f6;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 14px;
+        color: #333;
+    }
+</style>
+
+<div class="form-card">
+    <div class="form-title">Add Prescription</div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div style="color:red; margin-bottom:10px;">
+            @foreach (var v in ViewData.ModelState.Values)
+            {
+                foreach (var e in v.Errors)
+                {
+                    <div>@e.ErrorMessage</div>
+                }
+            }
+        </div>
+    }
+
+    <form method="post">
+
+        <input type="hidden" name="appointmentId" value="@ViewBag.AppointmentId" />
+
+        <div class="appointment-box">
+            <strong>Appointment ID:</strong> @ViewBag.AppointmentId
+        </div>
+
+        <div class="form-label">Medicines</div>
+
+        <div id="medicinesContainer">
+            <div class="medicine-row">
+                <input class="form-input" name="Medicines[0].Name" placeholder="Medicine name" />
+                <input class="form-input" name="Medicines[0].Dosage" placeholder="Dosage (e.g. 500mg)" />
+                <input class="form-input" name="Medicines[0].Duration" placeholder="Duration (e.g. 5 days)" />
+                <button type="button" class="btn-remove" onclick="removeMedicine(this)">×</button>
+            </div>
+        </div>
+
+        <button type="button" class="btn-add" onclick="addMedicine()">+ Add Medicine</button>
+
+        <div class="notes-box">
+            <label class="form-label">Notes</label>
+            <textarea class="form-input" name="Notes" placeholder="e.g. After food"></textarea>
+        </div>
+
+        <button type="submit" class="btn-save">Save Prescription</button>
+    </form>
+</div>
+
+<script>
+    let medCount = 1;
+
+    function addMedicine() {
+        const container = document.getElementById('medicinesContainer');
+
+        const div = document.createElement('div');
+        div.className = 'medicine-row';
+
+        div.innerHTML = `
+            <input class="form-input" name="Medicines[${medCount}].Name" placeholder="Medicine name" />
+            <input class="form-input" name="Medicines[${medCount}].Dosage" placeholder="Dosage" />
+            <input class="form-input" name="Medicines[${medCount}].Duration" placeholder="Duration" />
+            <button type="button" class="btn-remove" onclick="removeMedicine(this)">×</button>
+        `;
+
+        container.appendChild(div);
+        medCount++;
+    }
+
+    function removeMedicine(btn) {
+        btn.closest('.medicine-row').remove();
+    }
+</script>

@@ -1,0 +1,75 @@
+@model List<CMSFrontend.Models.Prescription>
+
+@{
+    ViewData["Title"] = "My Prescriptions";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>My Prescriptions</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index", "Patient")" class="btn btn-secondary">Back to Appointments</a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            <p>No prescriptions found.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var prescription in Model)
+        {
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Prescription</h5>
+                </div>
+                <div class="card-body">
+                    @if (prescription.Medicines != null && prescription.Medicines.Count > 0)
+                    {
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Dosage</th>
+                                    <th>Frequency</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var medicine in prescription.Medicines)
+                                {
+                                    <tr>
+                                        <td>@medicine.Name</td>
+                                        <td>@medicine.Dosage</td>
+                                        @* <td>@medicine.Frequency</td> *@
+                                        <td>@medicine.Duration days</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    @if (!string.IsNullOrEmpty(prescription.Notes))
+                    {
+                        <div class="mt-3">
+                            <p><strong>Notes:</strong></p>
+                            <p class="text-muted">@prescription.Notes</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

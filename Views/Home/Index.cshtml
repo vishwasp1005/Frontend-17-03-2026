@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    var userRole = Context.Session.GetString("UserRole");
+    var isAuthenticated = !string.IsNullOrEmpty(userRole);
+}
+
+@if (!isAuthenticated)
+{
+    <div class="container mt-5">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold mb-4">Clinic Management System</h1>
+                <p class="lead mb-4">
+                    A comprehensive solution for managing clinic operations, appointments, patient records, and medical documentation.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="@Url.Action("Login", "Auth")" class="btn btn-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <h3 class="mb-4">Features</h3>
+                        <ul class="list-unstyled">
+                            <li class="mb-3">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>Appointment Management</strong> - Book and manage appointments
+                            </li>
+                            <li class="mb-3">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>Queue Management</strong> - Efficient patient queue handling
+                            </li>
+                            <li class="mb-3">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>Medical Records</strong> - Prescriptions and reports
+                            </li>
+                            <li class="mb-3">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>User Management</strong> - Role-based access control
+                            </li>
+                            <li class="mb-3">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>Multi-Clinic Support</strong> - Manage multiple clinics
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <h4>Welcome to Clinic Management System</h4>
+                    <p>You are logged in as <strong>@Context.Session.GetString("UserName")</strong> with role <strong>@userRole</strong></p>
+                    <p class="mb-0">Use the navigation menu above to access the features available for your role.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
